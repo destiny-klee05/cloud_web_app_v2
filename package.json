@@ -1,0 +1,7 @@
+{
+  "name": "koicha",
+  "private": true,
+  "scripts": {
+    "build": "pip install -r requirements.txt && python3 scripts/build.py"
+  }
+}
