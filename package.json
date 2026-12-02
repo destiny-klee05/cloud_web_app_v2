@@ -2,6 +2,6 @@
   "name": "koicha",
   "private": true,
   "scripts": {
-    "build": "pip install -r requirements.txt && python3 scripts/build.py"
+    "build": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python scripts/build.py"
   }
 }
