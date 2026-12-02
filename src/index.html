@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koicha · Matcha trade observatory</title>
+<meta name="description" content="Koicha tracks Japan's matcha exports, prices by country, flagged shipments and the tencha harvest by prefecture. All figures are simulated.">
+<meta name="theme-color" content="#0D100D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230D100D'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%238DB25A'/%3E%3Cpath d='M14 34a18 18 0 0 0 36 0z' fill='%233E5A30'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/koicha.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#timeline" data-view="timeline">
+      <span class="brand-k">濃茶</span><span class="brand-n">Koicha</span><span class="brand-s">Matcha trade observatory</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#timeline" data-view="timeline"><span class="k">年</span>Timeline</a>
+      <a href="#atlas" data-view="atlas"><span class="k">価</span>Price Atlas</a>
+      <a href="#anomalies" data-view="anomalies"><span class="k">異</span>Anomalies</a>
+      <a href="#prefectures" data-view="prefectures"><span class="k">産</span>Prefectures</a>
+    </nav>
+    <span class="sim" title="Every figure on this site is simulated">SIMULATED DATA</span>
+  </div>
+</header>
+
+<main id="main">
+  <p class="loading" id="loading">Loading the ledger…</p>
+
+  <!-- ====================================================== TIMELINE -->
+  <div class="view" id="v-timeline" hidden>
+    <section class="wrap hero">
+      <div class="hero-txt">
+        <div class="eyebrow" id="tl-eyebrow"></div>
+        <h1 class="h-xl" id="tl-h1"></h1>
+        <p class="lede" id="tl-lede"></p>
+        <div class="ctas">
+          <a class="btn primary" href="#atlas" data-view="atlas">Explore prices by country</a>
+          <a class="btn" href="#anomalies" data-view="anomalies">See flagged anomalies</a>
+        </div>
+      </div>
+      <img class="arch" src="img/lattice-window.jpg" alt="Bamboo seen through a round lattice window" width="900" height="1195">
+    </section>
+
+    <section class="wrap"><div class="kpis" id="tl-kpis"></div></section>
+
+    <section class="wrap stack">
+      <div class="sec-head">
+        <div><h2 class="h-l" id="tl-chart-h"></h2><span class="muted">Japan's powdered-tea exports (HS 0902.10-100 + 0902.20-100), yearly totals</span></div>
+        <div class="key"><span><i class="sw" style="background:var(--g3)"></i>Tonnes exported</span><span><i class="ln" style="background:var(--amber)"></i>Avg price, USD/kg</span></div>
+      </div>
+      <div class="card scroll-x"><div class="chart wide" id="tl-combo"></div></div>
+    </section>
+
+    <section class="wrap grid2">
+      <div class="card">
+        <div class="card-head"><h3 class="h-m">Tencha auction price</h3><span class="mono amber">¥/kg, national avg</span></div>
+        <div class="chart" id="tl-auction"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 class="h-m">Tencha production</h3><span class="mono accent">tonnes / year</span></div>
+        <div class="chart" id="tl-prod"></div>
+      </div>
+    </section>
+
+    <section class="wrap stack">
+      <h2 class="h-l">How it unfolded</h2>
+      <div class="story" id="tl-story"></div>
+    </section>
+  </div>
+
+  <!-- ====================================================== ATLAS -->
+  <div class="view" id="v-atlas" hidden>
+    <section class="wrap page-head">
+      <div class="page-head-txt">
+        <div class="eyebrow">価 · PRICE ATLAS</div>
+        <h1 class="h-xl sm">Where Japanese matcha costs the most</h1>
+        <p class="lede">Median export price per kilo of powdered tea, by destination. Each tile is one country, placed roughly where it sits on the map. Pink rings mark prices at least 25% above the world median.</p>
+      </div>
+      <div class="picker">
+        <span class="label">PERIOD</span>
+        <div class="chips" role="group" aria-label="Period" id="at-periods"></div>
+      </div>
+    </section>
+
+    <section class="wrap split">
+      <div class="card main-col">
+        <div class="scroll-x"><div class="tilemap world" id="at-map"></div></div>
+        <p class="hint">Scroll sideways to see the whole map. Select a tile for details.</p>
+        <div class="legend" id="at-legend"></div>
+      </div>
+      <aside class="card side" id="at-side" aria-live="polite"></aside>
+    </section>
+
+    <section class="wrap grid2">
+      <div class="stack-s"><h3 class="h-m">Most expensive</h3><div class="ranks" id="at-top"></div></div>
+      <div class="stack-s"><h3 class="h-m">Least expensive</h3><div class="ranks" id="at-bottom"></div><span class="muted small" id="at-rank-note"></span></div>
+    </section>
+  </div>
+
+  <!-- ====================================================== ANOMALIES -->
+  <div class="view" id="v-anomalies" hidden>
+    <section class="wrap page-head img">
+      <div class="page-head-txt">
+        <div class="eyebrow sakura">異 · ANOMALIES</div>
+        <h1 class="h-xl sm" id="an-h1"></h1>
+        <p class="lede">A row is flagged when its price is far from similar shipments that month, jumps or falls 100% in a year, or when the two countries' customs records disagree by 40% or more. A flag is a prompt to look closer, not proof of wrongdoing.</p>
+      </div>
+      <img class="photo" src="img/matcha-bowls.jpg" alt="Bowls of matcha powder on a dark table" width="700" height="1050">
+    </section>
+
+    <section class="wrap filters">
+      <div class="chips" role="group" aria-label="Flag type" id="an-types"></div>
+      <button type="button" class="switch" id="an-adjust" aria-pressed="true"><span class="sw-track"><span class="knob"></span></span>Ignore the 2025 market-wide jump</button>
+    </section>
+    <section class="wrap filters sub">
+      <label class="field"><span>Year</span><select id="an-year"></select></label>
+      <label class="field"><span>Country</span><select id="an-country"></select></label>
+    </section>
+
+    <section class="wrap split">
+      <div class="card flush main-col">
+        <div class="scroll-x">
+          <table class="ledger">
+            <thead><tr><th>FLAG</th><th>MONTH</th><th>ROUTE</th><th>PRODUCT</th><th class="r">USD/KG</th><th>WHY IT STANDS OUT</th></tr></thead>
+            <tbody id="an-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span id="an-range"></span><span class="pager-btns"><button type="button" class="btn small" id="an-prev">Previous</button><button type="button" class="btn small" id="an-next">Next</button></span></div>
+      </div>
+      <aside class="card side warm" id="an-side" aria-live="polite"></aside>
+    </section>
+
+    <section class="wrap grid2 wide-min">
+      <div class="card stack-s">
+        <div><h3 class="h-m">Customs records that disagree</h3><span class="muted small">Median mirror gap on powdered exports, 2025–26. Normal range is about +5 to +10%.</span></div>
+        <div id="an-gaps" class="bars"></div>
+        <span class="muted small">Right of the line: the partner recorded more than Japan shipped. Left: less, typical of re-export hubs.</span>
+      </div>
+      <div class="card stack-s">
+        <div><h3 class="h-m">Cheaper powder from elsewhere</h3><span class="muted small">Median import price of powdered tea by origin, 2025–26</span></div>
+        <div id="an-origins" class="bars"></div>
+        <span class="muted small" id="an-origins-note"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================================================== PREFECTURES -->
+  <div class="view" id="v-prefectures" hidden>
+    <section class="wrap page-head img">
+      <div class="page-head-txt">
+        <div class="eyebrow">産 · WHERE THE LEAF COMES FROM</div>
+        <h1 class="h-xl sm" id="pf-h1"></h1>
+        <p class="lede" id="pf-lede"></p>
+        <div class="stats" id="pf-stats"></div>
+      </div>
+      <img class="photo tall" src="img/lantern-pond.jpg" alt="Garden pond with lanterns at dusk" width="736" height="1306">
+    </section>
+
+    <section class="wrap sec-head">
+      <h2 class="h-l sm">Tencha sold at auction, by prefecture</h2>
+      <div class="chips" role="group" aria-label="Harvest year" id="pf-years"></div>
+    </section>
+
+    <section class="wrap split">
+      <div class="card main-col">
+        <div class="scroll-x"><div class="tilemap japan" id="pf-map"></div></div>
+        <div class="legend" id="pf-legend"></div>
+      </div>
+      <aside class="card side stack-s" id="pf-rank"></aside>
+    </section>
+
+    <section class="wrap">
+      <div class="card stack-s">
+        <div class="card-head"><h3 class="h-m" id="pf-auc-h"></h3><span class="mono amber">¥/kg, weighted by volume</span></div>
+        <div class="auction-grid" id="pf-auction"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span id="foot-note">All figures are simulated (matcha_synthetic_2015_2026.csv, seed 20261012). They are not real trade statistics.</span>
+  <span class="mono" id="foot-right"></span>
+</footer>
+
+<div class="tip" id="tip" hidden></div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
